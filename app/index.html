@@ -107,6 +107,8 @@ tr.total td{font-weight:700;border-bottom:none}
 #ratesTable td:first-child{white-space:nowrap}
 tr.proj td{color:var(--muted)}
 .rateAdd{display:grid;gap:10px;margin-top:12px}
+.rateAdd .raTop{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap}
+.rateAdd .raTop input[type=number]{width:90px;text-align:right}
 .rateAdd .raVals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
 .rateAdd label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted)}
 .rateAdd .raVals label{align-items:flex-end;text-align:right}
@@ -317,7 +319,8 @@ tr.proj td{color:var(--muted)}
       <h2 style="margin-top:20px" data-i18n="ratePeriods"></h2>
       <div class="tbl-wrap" id="ratesTable"></div>
       <div class="rateAdd">
-        <label for="newRateFrom"><span data-i18n="from"></span><input type="date" id="newRateFrom"></label>
+        <div class="raTop"><label for="newRateFrom"><span data-i18n="from"></span><input type="date" id="newRateFrom"></label>
+        <label for="newRateTk"><span data-i18n="perTicketCol"></span><span class="in">$<input type="number" id="newRateTk" min="0" step="0.05" inputmode="decimal"></span></label></div>
         <div class="raVals">
           <label for="newRateV1"><span id="nrL1"></span><span class="in">$<input type="number" id="newRateV1" min="0" step="0.5" inputmode="decimal"></span></label>
           <label for="newRateVal"><span id="nrL2"></span><span class="in">$<input type="number" id="newRateVal" min="0" step="0.5" inputmode="decimal"></span></label>
@@ -414,7 +417,7 @@ const I18N = {
   cashBalance:"Saldo do caixa", cashNote:"Entra o que a empresa pagou em cada semana. Sai o que você gasta (gasolina, material, comida…).",
   cashAdd:"Lançar no caixa", expense:"Gasto", income:"Entrada", add:"Lançar", moves:"Movimentos", descPh:"Descrição (ex.: gasolina)",
   payRules:"Regras de pagamento", perTicket:"Cada ticket", blockSize:"Tamanho da cota", carWeek:"Desconto do carro / semana", startWeek1:"Início (semana 1)", weekClose:"A empresa fecha a semana no(a)", dowFull:["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"],
-  ratePeriods:"Valor da cota por período", addPeriod:"Adicionar período",
+  ratePeriods:"Valores por período (ticket e cota)", addPeriod:"Adicionar período",
   rulesNote:"Normalmente a metragem é calculada ticket por ticket: ft ÷ tamanho da cota, o resto é descartado. Cada cota vale o valor do período da data do report.",
   myData:"Meus dados", saveMe:"Salvar meus dados", fAll:"Todos", fPending:"Aguardando", fActive:"Ativos", fBlocked:"Bloqueados",
   adminNote:"\"Liberar 30 dias\" soma 30 dias a partir de hoje (ou do vencimento atual, se ainda estiver valendo).",
@@ -461,7 +464,7 @@ const I18N = {
   cashBalance:"Cash balance", cashNote:"In: what the company paid each week. Out: what you spend (gas, supplies, food…).",
   cashAdd:"Add to cash", expense:"Expense", income:"Income", add:"Add", moves:"Entries", descPh:"Description (e.g. gas)",
   payRules:"Pay rules", perTicket:"Per ticket", blockSize:"Footage block size", carWeek:"Car deduction / week", startWeek1:"Start (week 1)", weekClose:"Company closes the week on", dowFull:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
-  ratePeriods:"Block value by period", addPeriod:"Add period",
+  ratePeriods:"Rates by period (ticket and block)", addPeriod:"Add period",
   rulesNote:"By default footage is calculated per ticket: ft ÷ block size, remainder dropped. Each block is worth the rate in effect on the report date.",
   myData:"My info", saveMe:"Save my info", fAll:"All", fPending:"Waiting", fActive:"Active", fBlocked:"Blocked",
   adminNote:"\"Unlock 30 days\" adds 30 days from today (or from the current expiry, if still valid).",
@@ -508,7 +511,7 @@ const I18N = {
   cashBalance:"Saldo de caja", cashNote:"Entra lo que la empresa pagó cada semana. Sale lo que gastas (gasolina, material, comida…).",
   cashAdd:"Registrar en caja", expense:"Gasto", income:"Ingreso", add:"Registrar", moves:"Movimientos", descPh:"Descripción (ej.: gasolina)",
   payRules:"Reglas de pago", perTicket:"Cada ticket", blockSize:"Tamaño del bloque", carWeek:"Descuento del carro / semana", startWeek1:"Inicio (semana 1)", weekClose:"La empresa cierra la semana el", dowFull:["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],
-  ratePeriods:"Valor del bloque por período", addPeriod:"Agregar período",
+  ratePeriods:"Valores por período (ticket y bloque)", addPeriod:"Agregar período",
   rulesNote:"Normalmente los pies se calculan ticket por ticket: pies ÷ tamaño del bloque, el resto se descarta. Cada bloque vale lo del período de la fecha del report.",
   myData:"Mis datos", saveMe:"Guardar mis datos", fAll:"Todos", fPending:"Esperando", fActive:"Activos", fBlocked:"Bloqueados",
   adminNote:"\"Activar 30 días\" suma 30 días desde hoy (o desde el vencimiento actual, si sigue vigente).",
@@ -553,7 +556,7 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fmt = n => (Math.round(n*100)/100).toLocaleString(LOCALE());
 const money2 = n => "$" + (+n).toLocaleString(LOCALE(),{minimumFractionDigits:0,maximumFractionDigits:2});
-const money = n => (n<0?"−$":"$") + Math.abs(Math.round(n*100)/100).toLocaleString(LOCALE(),{minimumFractionDigits:0,maximumFractionDigits:2});
+const money = n => { const v=Math.abs(Math.round(n*100)/100); return (n<0?"−$":"$") + v.toLocaleString(LOCALE(),{minimumFractionDigits:v%1?2:0,maximumFractionDigits:2}); };
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parseISO = s => { const [y,m,d]=s.split("-").map(Number); return new Date(y,m-1,d); };
 const addDays = (s,n) => { const d=parseISO(s); d.setDate(d.getDate()+n); return iso(d); };
@@ -578,6 +581,7 @@ const rateEntry = date => { const rs=[...rules.rates].sort((a,b)=>a.from.localeC
 const rateFor = date => rateEntry(date).block;
 const rangeIdx = ft => { const n=rules.size||501; ft=+ft||0; return ft<n?0:(ft<2*n?1:2); };
 const cotaValue = (ft, date) => { const e=rateEntry(date); return e.tiers? (+e.tiers[rangeIdx(ft)]||0) : (+e.block||0); };
+const tkFor = date => { const e=rateEntry(date); return e.tk!=null? +e.tk : +rules.ticket; };
 const hasTiers = date => !!rateEntry(date).tiers;
 const cotas = ft => Math.max(0, Math.floor((+ft||0)/rules.size));
 const isProj = t => /project|projeto|proyecto/i.test(t.flag||"") && !(+t.ft>0); // fica para outro dia: não conta
@@ -594,11 +598,11 @@ function tierValue(ft){ ft=+ft||0; if(ft<=0) return 0; const rows=[...rules.tier
 function ftPay(ft, rate){ return tierOn()? tierValue(ft) : cotas(ft)*rate; }
 function repCalc(r){ const b=rateFor(r.date), sm=sumMode(r.date), fsum=ftTotal(r), tier=tierOn(), c=tier?null:(sm?cotas(fsum):r.tickets.reduce((a,t)=>a+cotas(t.ft),0)), n=tCount(r);
   const ftv=tier? r.tickets.reduce((a,t)=>a+tierValue(t.ft),0) : r.tickets.reduce((a,t)=>a+cotas(t.ft)*cotaValue(t.ft,r.date),0);
-  return {n, cotas:c??0, tier, rate:b, sum:sm, ftSum:fsum, tk:n*rules.ticket, ft:ftv, total:n*rules.ticket+ftv}; }
+  return {n, cotas:c??0, tier, rate:b, sum:sm, ftSum:fsum, tk:n*tkFor(r.date), ft:ftv, total:n*tkFor(r.date)+ftv}; }
 /* linhas da planilha/PDF para um report (12 colunas do csvHead) */
 function tickRows(r){ const c=repCalc(r), ws=weekStart(r.date), dw=DOW(parseISO(r.date).getDay()), out=[];
-  r.tickets.forEach(t=>{ const k=cotas(t.ft); if(c.tier){ const v=tierValue(t.ft); out.push([weekNum(ws),r.date,dw,r.loc,t.ticket,+t.ft||0,t.flag,"","",rules.ticket,v,rules.ticket+v]); return; } const cv=cotaValue(t.ft,r.date), tv=isProj(t)?0:rules.ticket; out.push([weekNum(ws),r.date,dw,r.loc,t.ticket,+t.ft||0,t.flag,k,cv,tv,k*cv,tv+k*cv]); });
-  const ex=c.n-paidRows(r).length; if(ex>0) out.push([weekNum(ws),r.date,dw,r.loc,`+${ex} ${T("noFt")}`,0,"",c.sum?"":0,c.rate,ex*rules.ticket,c.sum?"":0,ex*rules.ticket]);
+  r.tickets.forEach(t=>{ const k=cotas(t.ft); if(c.tier){ const v=tierValue(t.ft); out.push([weekNum(ws),r.date,dw,r.loc,t.ticket,+t.ft||0,t.flag,"","",tkFor(r.date),v,tkFor(r.date)+v]); return; } const cv=cotaValue(t.ft,r.date), tv=isProj(t)?0:tkFor(r.date); out.push([weekNum(ws),r.date,dw,r.loc,t.ticket,+t.ft||0,t.flag,k,cv,tv,k*cv,tv+k*cv]); });
+  const ex=c.n-paidRows(r).length; if(ex>0) out.push([weekNum(ws),r.date,dw,r.loc,`+${ex} ${T("noFt")}`,0,"",c.sum?"":0,c.rate,ex*tkFor(r.date),c.sum?"":0,ex*tkFor(r.date)]);
   if(c.sum) out.push([weekNum(ws),r.date,dw,r.loc,T("daySumRow")(rules.size),c.ftSum,"",c.cotas,c.rate,"",c.ft,c.ft]);
   return out; }
 const firstWeek = () => weekStart(rules.start || (reports.map(r=>r.date).sort()[0]) || todayISO());
@@ -659,9 +663,9 @@ function renderRuleLine(){
 }
 function ticketTable(r, dupSet){
   const c=repCalc(r);
-  const rows=r.tickets.map((t,i)=>{ const q=cotas(t.ft), fv=q*cotaValue(t.ft,r.date), pj=isProj(t), tv=pj?0:rules.ticket; return `<tr${pj?' class="proj"':''}><td class="num">${i+1}</td><td class="num">${esc(t.ticket)}${dupSet&&dupSet.has(t.ticket)?` <span class="dup">${T("dupSaved")}</span>`:''}</td><td>${esc(t.flag)}</td><td class="r num">${t.ft?fmt(t.ft):"—"}</td><td class="r num">${q==null?"·":q}</td><td class="r num">${money(tv)}</td><td class="r num">${(q==null&&!c.tier)?"·":money(fv)}</td><td class="r num money">${money(tv+fv)}</td></tr>`; }).join("");
+  const rows=r.tickets.map((t,i)=>{ const q=cotas(t.ft), fv=q*cotaValue(t.ft,r.date), pj=isProj(t), tv=pj?0:tkFor(r.date); return `<tr${pj?' class="proj"':''}><td class="num">${i+1}</td><td class="num">${esc(t.ticket)}${dupSet&&dupSet.has(t.ticket)?` <span class="dup">${T("dupSaved")}</span>`:''}</td><td>${esc(t.flag)}</td><td class="r num">${t.ft?fmt(t.ft):"—"}</td><td class="r num">${q==null?"·":q}</td><td class="r num">${money(tv)}</td><td class="r num">${(q==null&&!c.tier)?"·":money(fv)}</td><td class="r num money">${money(tv+fv)}</td></tr>`; }).join("");
   const extra=c.n-paidRows(r).length;
-  const extraRow=extra>0?`<tr><td></td><td colspan="4" class="note">+${extra} ${T("noFtTickets")}</td><td class="r num">${money(extra*rules.ticket)}</td><td></td><td class="r num money">${money(extra*rules.ticket)}</td></tr>`:"";
+  const extraRow=extra>0?`<tr><td></td><td colspan="4" class="note">+${extra} ${T("noFtTickets")}</td><td class="r num">${money(extra*tkFor(r.date))}</td><td></td><td class="r num money">${money(extra*tkFor(r.date))}</td></tr>`:"";
   return `<div class="tbl-wrap"><table><thead><tr><th>#</th><th>${T("ticket")}</th><th>${T("flag")}</th><th class="r">ft</th><th class="r">${T("blocks")}</th><th class="r">${T("perTicketCol")}</th><th class="r">${T("perFtCol")}${hasTiers(r.date)?"":` (${money(c.rate)})`}</th><th class="r">${T("total")}</th></tr></thead><tbody>${rows}${extraRow}
   ${c.sum?`<tr><td></td><td colspan="2" class="note">${T("daySumRow")(rules.size)}</td><td class="r num"><b>${fmt(c.ftSum)}</b></td><td class="r num"><b>${c.cotas}</b></td><td></td><td class="r num">${money(c.ft)}</td><td class="r num money">${money(c.ft)}</td></tr>`:""}
   <tr class="total"><td></td><td>${c.n} ${T("tickets")}</td><td></td><td class="r num">${fmt(c.ftSum)}</td><td class="r num">${c.cotas}</td><td class="r num">${money(c.tk)}</td><td class="r num">${money(c.ft)}</td><td class="r num money">${money(c.total)}</td></tr></tbody></table></div>`;
@@ -973,13 +977,13 @@ function renderTiers(){ return;
 function renderRegras(){
   { const sc=$("#rClose"); sc.innerHTML=[0,1,2,3,4,5,6].map(i=>`<option value="${i}">${T("dowFull")[i]}</option>`).join(""); sc.value=String(((rules.wd||0)+6)%7); }
   renderTiers();
-  { const lock=teamRulesLocked(); document.querySelectorAll("#tierBox input,#tierBox button,[name=ftMode]").forEach(el=>el.disabled=lock); ["rTicket","rSize","rCar","rClose","newRateFrom","newRateV1","newRateVal","newRateV3","addRate"].forEach(id=>{ const el=$("#"+id); if(el) el.disabled=lock; }); document.querySelectorAll("[data-ratedel]").forEach(b=>b.hidden=lock); }
+  { const lock=teamRulesLocked(); document.querySelectorAll("#tierBox input,#tierBox button,[name=ftMode]").forEach(el=>el.disabled=lock); ["rTicket","rSize","rCar","rClose","newRateFrom","newRateTk","newRateV1","newRateVal","newRateV3","addRate"].forEach(id=>{ const el=$("#"+id); if(el) el.disabled=lock; }); document.querySelectorAll("[data-ratedel]").forEach(b=>b.hidden=lock); }
   renderTeamPanel();
   for(const [id,k] of [["rTicket","ticket"],["rSize","size"],["rCar","car"],["rStart","start"]]){ const el=$("#"+id); if(document.activeElement!==el) el.value=rules[k]??""; }
   const rs=[...rules.rates].sort((a,b)=>a.from.localeCompare(b.from));
   const n=rules.size||501, L=[`1–${fmt(n-1)} ft`,`${fmt(n)}–${fmt(2*n-1)} ft`,`${fmt(2*n)}+ ft`]; ["nrL1","nrL2","nrL3"].forEach((id,i)=>$("#"+id).textContent=L[i]);
   const tv=r=>r.tiers||[0,r.block,r.block];
-  $("#ratesTable").innerHTML=`<table><thead><tr><th>${T("from")}</th>${L.map(l=>`<th class="r">${l}</th>`).join("")}<th></th></tr></thead><tbody>${rs.map(r=>`<tr><td class="num">${r.from<="2000-12-31"?T("sinceAlways"):dFull(r.from)}</td>${tv(r).map(v=>`<td class="r num">${money(+v)}</td>`).join("")}<td class="r">${rs.length>1&&!teamRulesLocked()?`<button type="button" class="link danger" data-ratedel="${r.from}" title="${T("remove")}" aria-label="${T("remove")}">✕</button>`:""}</td></tr>`).join("")}</tbody></table>`;
+  $("#ratesTable").innerHTML=`<table><thead><tr><th>${T("from")}</th><th class="r">${T("perTicketCol")}</th>${L.map(l=>`<th class="r">${l}</th>`).join("")}<th></th></tr></thead><tbody>${rs.map(r=>`<tr><td class="num">${r.from<="2000-12-31"?T("sinceAlways"):dFull(r.from)}</td><td class="r num">${money(r.tk!=null?r.tk:rules.ticket)}</td>${tv(r).map(v=>`<td class="r num">${money(+v)}</td>`).join("")}<td class="r">${rs.length>1&&!teamRulesLocked()?`<button type="button" class="link danger" data-ratedel="${r.from}" title="${T("remove")}" aria-label="${T("remove")}">✕</button>`:""}</td></tr>`).join("")}</tbody></table>`;
   if(perfil){ for(const [id,k] of [["mNome","nome"],["mSobre","sobrenome"],["mTel","telefone"]]){ const el=$("#"+id); if(document.activeElement!==el) el.value=perfil[k]||""; } }
 }
 function renderAdmin(){
@@ -1018,12 +1022,13 @@ async function loadAll(){
   renderAll();
 }
 let empresa=null, teamSize=0;
-function rowToRules(d){ const r={ticket:+(d.ticket??10), size:+(d.cota_ft??501), car:+(d.carro??150), start:d.inicio||null, wd:+(d.semana_inicio||0), sumFrom:null, tiers:null, rates:(d.valores||[]).map(v=>({from:v.desde, block:+v.valor, tiers:Array.isArray(v.faixa)?v.faixa.map(Number):null}))}; if(!r.rates.length) r.rates=[{from:"2000-01-01",block:5}]; return r; }
+function serRates(){ return rules.rates.map(r=>{ const o={desde:r.from, valor:r.block}; if(r.tiers) o.faixa=r.tiers; if(r.tk!=null) o.ticket=r.tk; return o; }); }
+function rowToRules(d){ const r={ticket:+(d.ticket??10), size:+(d.cota_ft??501), car:+(d.carro??150), start:d.inicio||null, wd:+(d.semana_inicio||0), sumFrom:null, tiers:null, rates:(d.valores||[]).map(v=>({from:v.desde, block:+v.valor, tiers:Array.isArray(v.faixa)?v.faixa.map(Number):null, tk:(v.ticket==null||v.ticket==="")?null:+v.ticket}))}; if(!r.rates.length) r.rates=[{from:"2000-01-01",block:5}]; return r; }
 const teamRulesLocked = () => !!(empresa?.regras && perfil?.papel!=="gerente");
 async function saveRules(){
   if(teamRulesLocked()) return;
-  if(perfil?.papel==="gerente" && empresa && empresa.regras){ const p={ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, semana_inicio:rules.wd||0, faixas:null, valores:rules.rates.map(r=>r.tiers?{desde:r.from, valor:r.block, faixa:r.tiers}:{desde:r.from, valor:r.block})}; const {error:e2}=await sb.rpc("salvar_regras_equipe",{p}); if(!e2) empresa.regras=p; }
-  const {error}=await sb.from("regras").upsert({user_id:me.id, ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, inicio:rules.start||null, semana_inicio:rules.wd||0, faixas:null, valores:rules.rates.map(r=>r.tiers?{desde:r.from, valor:r.block, faixa:r.tiers}:{desde:r.from, valor:r.block}), atualizado:new Date().toISOString()});
+  if(perfil?.papel==="gerente" && empresa && empresa.regras){ const p={ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, semana_inicio:rules.wd||0, faixas:null, valores:serRates()}; const {error:e2}=await sb.rpc("salvar_regras_equipe",{p}); if(!e2) empresa.regras=p; }
+  const {error}=await sb.from("regras").upsert({user_id:me.id, ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, inicio:rules.start||null, semana_inicio:rules.wd||0, faixas:null, valores:serRates(), atualizado:new Date().toISOString()});
   error?err(error,T("tErr")):toast(T("tRules"));
 }
 let empresasAll=[];
@@ -1160,10 +1165,10 @@ document.addEventListener("click", async e=>{
     if(pendingDel!==id){ pendingDel=id; renderCaixa(); setTimeout(()=>{ if(pendingDel===id){pendingDel=null;renderCaixa();} },4000); return; }
     pendingDel=null; const {error}=await sb.from("caixa").delete().eq("id",id); if(error) return err(error); caixa=caixa.filter(c=>c.id!==id); renderCaixa(); toast(T("tDeleted")); return; }
   const rd=e.target.closest("[data-ratedel]"); if(rd){ rules={...rules, rates:rules.rates.filter(r=>r.from!==rd.dataset.ratedel)}; renderAll(); saveRules(); return; }
-  if(e.target.id==="addRate"){ const f=$("#newRateFrom").value, v=parseFloat($("#newRateVal").value), v1=parseFloat($("#newRateV1").value), v3=parseFloat($("#newRateV3").value);
+  if(e.target.id==="addRate"){ const f=$("#newRateFrom").value, tkv=parseFloat($("#newRateTk").value), v=parseFloat($("#newRateVal").value), v1=parseFloat($("#newRateV1").value), v3=parseFloat($("#newRateV3").value);
     if(!f||!(v>=0)) return toast(T("tFillRate"));
     const t=[v1>=0?v1:0, v, v3>=0?v3:v];
-    rules={...rules, rates:[...rules.rates.filter(r=>r.from!==f),{from:f,block:v,tiers:(t[0]===0&&t[2]===v)?null:t}]}; ["newRateV1","newRateVal","newRateV3"].forEach(id=>$("#"+id).value=""); renderAll(); saveRules(); return; }
+    rules={...rules, rates:[...rules.rates.filter(r=>r.from!==f),{from:f,block:v,tiers:(t[0]===0&&t[2]===v)?null:t,tk:(tkv>=0&&tkv!==+rules.ticket)?tkv:null}]}; ["newRateTk","newRateV1","newRateVal","newRateV3"].forEach(id=>$("#"+id).value=""); renderAll(); saveRules(); return; }
   const er=e.target.closest("[data-editrep]");
   if(er){ const r=reports.find(x=>x.id===er.dataset.editrep); editRep=r.id; editRows=r.tickets.map(t=>({...t})); editDecl=r.declared; renderWeek(); return; }
   const ed=e.target.closest("[data-erdel]"); if(ed){ editRows.splice(+ed.dataset.erdel,1); renderWeek(); return; }
@@ -1230,7 +1235,7 @@ document.addEventListener("change", async e=>{
   if(e.target.id==="expPer"){ fillExp(); return; }
   if(e.target.id==="tWho"){ tWho=e.target.value; renderTeam(); return; }
   if(e.target.id==="tLocSel"){ tLocF=e.target.value; renderTeam(); return; }
-  if(e.target.id==="sameRules"){ const on=e.target.checked; const p=on?{ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, semana_inicio:rules.wd||0, faixas:null, valores:rules.rates.map(r=>r.tiers?{desde:r.from, valor:r.block, faixa:r.tiers}:{desde:r.from, valor:r.block})}:null; const {error}=await sb.rpc("salvar_regras_equipe",{p}); if(error) return err(error); empresa.regras=p; toast(on?T("tSameOn"):T("tSameOff")); if(!$("#tab-equipe").hidden||team.members.length) loadTeam(); return; }
+  if(e.target.id==="sameRules"){ const on=e.target.checked; const p=on?{ticket:rules.ticket, cota_ft:rules.size, carro:rules.car, semana_inicio:rules.wd||0, faixas:null, valores:serRates()}:null; const {error}=await sb.rpc("salvar_regras_equipe",{p}); if(error) return err(error); empresa.regras=p; toast(on?T("tSameOn"):T("tSameOff")); if(!$("#tab-equipe").hidden||team.members.length) loadTeam(); return; }
   if(e.target.name==="ftMode"){ if(e.target.value==="faixas"){ rules={...rules, tiers: (rules.tiers&&rules.tiers.rows&&rules.tiers.rows.length)? {...rules.tiers,on:true} : tierDefault()}; } else { rules={...rules, tiers: rules.tiers?{...rules.tiers,on:false}:null}; } renderAll(); saveRules(); return; }
   if(e.target.dataset.tier!=null){ const i=+e.target.dataset.tier, k=e.target.dataset.k; const rows=[...rules.tiers.rows]; rows[i]={...rows[i],[k]:+e.target.value||0}; rules={...rules,tiers:{...rules.tiers,rows}}; renderAll(); saveRules(); return; }
   if(e.target.id==="tierExtraVal"||e.target.id==="tierExtraEach"){ rules={...rules,tiers:{...rules.tiers,[e.target.id==="tierExtraVal"?"extraValor":"extraCada"]:+e.target.value||0}}; renderAll(); saveRules(); return; }
