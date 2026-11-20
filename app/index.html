@@ -96,7 +96,7 @@ tr.total td{font-weight:700;border-bottom:none}
 #cxMonthlyList td.note{white-space:normal;font-size:12px}
 #cxMonthlyList td{padding:8px 4px}
 .mchk{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
-.mchk input{width:18px;height:18px}
+.mchk select{flex:1;min-width:0}
 #cxMonthlyList{margin-top:14px}
 #cxMonthlyList h3{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 6px}
 .rules{display:flex;flex-wrap:wrap;gap:14px 24px}
@@ -303,13 +303,12 @@ tr.proj td{color:var(--muted)}
       <h2 data-i18n="cashAdd"></h2>
       <form class="form" id="cxForm">
         <input type="date" id="cxDate">
-        <input type="text" id="cxDesc" class="desc" list="cxSug" autocomplete="off">
+        <input type="text" id="cxDesc" class="desc">
         <input type="number" id="cxVal" step="0.01" min="0" inputmode="decimal" placeholder="$">
         <select id="cxType"><option value="out" data-i18n="expense"></option><option value="in" data-i18n="income"></option></select>
         <button type="submit" class="primary" data-i18n="add"></button>
-        <label class="mchk"><input type="checkbox" id="cxMonthly"> <span data-i18n="monthlyChk"></span></label>
+        <label class="mchk"><span data-i18n="repeatLbl"></span><select id="cxRepeat"><option value="" data-i18n="repNone"></option><option value="W" data-i18n="repW"></option><option value="Q" data-i18n="repQ"></option><option value="M" data-i18n="repM"></option></select></label>
       </form>
-      <datalist id="cxSug"></datalist>
       <div id="cxMonthlyList"></div>
     </div>
     <div class="panel"><h2 data-i18n="moves"></h2><div class="tbl-wrap" id="cxList"></div></div>
@@ -425,8 +424,8 @@ const I18N = {
   recheck:"Já paguei, verificar de novo", logout:"Sair", tabWeek:"Semana", tabSummary:"Resumo", tabCash:"Caixa", tabRules:"Regras", tabAdmin:"Cadastros",
   pasteTitle:"Colar report", serviceDay:"Dia do serviço", allWeeks:"Todas as semanas", pDay:"Por dia", pWeek:"Por semana", pMonth:"Por mês", month:"Mês", dayCol:"Dia", monthNote:"Cada semana entra no mês em que ela fecha (ex.: 27/09 a 03/10 conta em outubro).", export:"Baixar planilha (.csv)",
   summaryNote:"A receber = ganho − desconto do carro. Diferença = pago − a receber. Toque numa semana para abrir.",
-  monthlyChk:"Repetir todo mês (ex.: telefone, lava rápido, quiropraxia)", monthlyTitle:"Gastos e entradas mensais", monthlyEvery:d=>`todo dia ${d}`, monthlyStop:"Parar", monthlyTag:"mensal", tStopped:"Parado. Os meses que já passaram continuam no caixa.", tMonthly:"Vai lançar todo mês a partir dessa data", monthlySince:"desde", cxSugList:["Gasolina","Comida","Telefone","Lava rápido","Quiropraxia","Seguro do carro","Academia","Internet","Botas","Material"], cashBalance:"Saldo do caixa", cashNote:"Entra o que a empresa pagou em cada semana. Sai o que você gasta (gasolina, material, comida…).",
-  cashAdd:"Lançar no caixa", expense:"Gasto", income:"Entrada", add:"Lançar", moves:"Movimentos", descPh:"Descrição (ex.: gasolina)",
+  tagW:"semanal", tagQ:"quinzenal", repeatLbl:"Repetir:", repNone:"Não repete", repW:"Toda semana", repQ:"A cada 15 dias", repM:"Todo mês", monthlyTitle:"Gastos e entradas que repetem", monthlyEvery:d=>`todo mês, dia ${d}`, everyW:d=>`toda ${d}`, everyQ:d=>`a cada 15 dias (${d})`, tRepeat:"Vai lançar sozinho a partir dessa data", monthlyStop:"Parar", monthlyTag:"mensal", tStopped:"Parado. Os meses que já passaram continuam no caixa.", tMonthly:"Vai lançar todo mês a partir dessa data", monthlySince:"desde", cashBalance:"Saldo do caixa", cashNote:"Entra o que a empresa pagou em cada semana. Sai o que você gasta, do jeito que você quiser organizar.",
+  cashAdd:"Lançar no caixa", expense:"Gasto", income:"Entrada", add:"Lançar", moves:"Movimentos", descPh:"Descrição",
   payRules:"Regras de pagamento", perTicket:"Cada ticket", blockSize:"Tamanho da cota", carWeek:"Desconto do carro / semana", startWeek1:"Início (semana 1)", weekClose:"A empresa fecha a semana no(a)", dowFull:["domingo","segunda-feira","terça-feira","quarta-feira","quinta-feira","sexta-feira","sábado"],
   ratePeriods:"Valores por período (ticket e cota)", addPeriod:"Adicionar período",
   rulesNote:"Normalmente a metragem é calculada ticket por ticket: ft ÷ tamanho da cota, o resto é descartado. Cada cota vale o valor do período da data do report.",
@@ -472,8 +471,8 @@ const I18N = {
   recheck:"I paid, check again", logout:"Log out", tabWeek:"Week", tabSummary:"Summary", tabCash:"Cash", tabRules:"Rules", tabAdmin:"Sign-ups",
   pasteTitle:"Paste report", serviceDay:"Service day", allWeeks:"All weeks", pDay:"By day", pWeek:"By week", pMonth:"By month", month:"Month", dayCol:"Day", monthNote:"Each week counts in the month it closes (e.g. Sep 27 – Oct 3 counts in October).", export:"Download spreadsheet (.csv)",
   summaryNote:"To receive = earned − car deduction. Difference = paid − to receive. Tap a week to open it.",
-  monthlyChk:"Repeat every month (e.g. phone, car wash, chiropractor)", monthlyTitle:"Monthly expenses and income", monthlyEvery:d=>`every month on day ${d}`, monthlyStop:"Stop", monthlyTag:"monthly", tStopped:"Stopped. Past months stay in the cash box.", tMonthly:"Will be added every month from this date", monthlySince:"since", cxSugList:["Gas","Food","Phone","Car wash","Chiropractor","Car insurance","Gym","Internet","Boots","Supplies"], cashBalance:"Cash balance", cashNote:"In: what the company paid each week. Out: what you spend (gas, supplies, food…).",
-  cashAdd:"Add to cash", expense:"Expense", income:"Income", add:"Add", moves:"Entries", descPh:"Description (e.g. gas)",
+  tagW:"weekly", tagQ:"biweekly", repeatLbl:"Repeat:", repNone:"Does not repeat", repW:"Every week", repQ:"Every 2 weeks", repM:"Every month", monthlyTitle:"Recurring expenses and income", monthlyEvery:d=>`every month, day ${d}`, everyW:d=>`every ${d}`, everyQ:d=>`every 2 weeks (${d})`, tRepeat:"Will be added automatically from this date", monthlyStop:"Stop", monthlyTag:"monthly", tStopped:"Stopped. Past months stay in the cash box.", tMonthly:"Will be added every month from this date", monthlySince:"since", cashBalance:"Cash balance", cashNote:"In: what the company paid each week. Out: what you spend, organized your way.",
+  cashAdd:"Add to cash", expense:"Expense", income:"Income", add:"Add", moves:"Entries", descPh:"Description",
   payRules:"Pay rules", perTicket:"Per ticket", blockSize:"Footage block size", carWeek:"Car deduction / week", startWeek1:"Start (week 1)", weekClose:"Company closes the week on", dowFull:["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
   ratePeriods:"Rates by period (ticket and block)", addPeriod:"Add period",
   rulesNote:"By default footage is calculated per ticket: ft ÷ block size, remainder dropped. Each block is worth the rate in effect on the report date.",
@@ -519,8 +518,8 @@ const I18N = {
   recheck:"Ya pagué, verificar de nuevo", logout:"Salir", tabWeek:"Semana", tabSummary:"Resumen", tabCash:"Caja", tabRules:"Reglas", tabAdmin:"Registros",
   pasteTitle:"Pegar report", serviceDay:"Día del servicio", allWeeks:"Todas las semanas", pDay:"Por día", pWeek:"Por semana", pMonth:"Por mes", month:"Mes", dayCol:"Día", monthNote:"Cada semana cuenta en el mes en que cierra (ej.: 27/09 al 03/10 cuenta en octubre).", export:"Descargar planilla (.csv)",
   summaryNote:"Por cobrar = ganado − descuento del carro. Diferencia = pagado − por cobrar. Toca una semana para abrirla.",
-  monthlyChk:"Repetir cada mes (ej.: teléfono, lavado de auto, quiropráctico)", monthlyTitle:"Gastos e ingresos mensuales", monthlyEvery:d=>`cada mes el día ${d}`, monthlyStop:"Parar", monthlyTag:"mensual", tStopped:"Detenido. Los meses que ya pasaron siguen en la caja.", tMonthly:"Se agregará cada mes desde esta fecha", monthlySince:"desde", cxSugList:["Gasolina","Comida","Teléfono","Lavado de auto","Quiropráctico","Seguro del auto","Gimnasio","Internet","Botas","Material"], cashBalance:"Saldo de caja", cashNote:"Entra lo que la empresa pagó cada semana. Sale lo que gastas (gasolina, material, comida…).",
-  cashAdd:"Registrar en caja", expense:"Gasto", income:"Ingreso", add:"Registrar", moves:"Movimientos", descPh:"Descripción (ej.: gasolina)",
+  tagW:"semanal", tagQ:"quincenal", repeatLbl:"Repetir:", repNone:"No se repite", repW:"Cada semana", repQ:"Cada 15 días", repM:"Cada mes", monthlyTitle:"Gastos e ingresos que se repiten", monthlyEvery:d=>`cada mes, día ${d}`, everyW:d=>`cada ${d}`, everyQ:d=>`cada 15 días (${d})`, tRepeat:"Se agregará solo desde esta fecha", monthlyStop:"Parar", monthlyTag:"mensual", tStopped:"Detenido. Los meses que ya pasaron siguen en la caja.", tMonthly:"Se agregará cada mes desde esta fecha", monthlySince:"desde", cashBalance:"Saldo de caja", cashNote:"Entra lo que la empresa pagó cada semana. Sale lo que gastas, como tú quieras organizarlo.",
+  cashAdd:"Registrar en caja", expense:"Gasto", income:"Ingreso", add:"Registrar", moves:"Movimientos", descPh:"Descripción",
   payRules:"Reglas de pago", perTicket:"Cada ticket", blockSize:"Tamaño del bloque", carWeek:"Descuento del carro / semana", startWeek1:"Inicio (semana 1)", weekClose:"La empresa cierra la semana el", dowFull:["domingo","lunes","martes","miércoles","jueves","viernes","sábado"],
   ratePeriods:"Valores por período (ticket y bloque)", addPeriod:"Agregar período",
   rulesNote:"Normalmente los pies se calculan ticket por ticket: pies ÷ tamaño del bloque, el resto se descarta. Cada bloque vale lo del período de la fecha del report.",
@@ -659,15 +658,16 @@ function weekData(ws){
   return {ws, reps, ganho, tk, nd, carro, receber, paid, diff: paid==null?null:paid-receber};
 }
 function allWeeks(){ const s=new Set(reports.map(r=>weekStart(r.date))); Object.keys(weeks).forEach(k=>s.add(k)); return [...s].sort(); }
-const MREG=/^\[M(?::(\d{4}-\d{2}-\d{2}))?\]\s*/;
+const MREG=/^\[([MWQ])(?::(\d{4}-\d{2}-\d{2}))?\]\s*/;
 const isMonthly = c => MREG.test(c.desc||"");
-const mInfo = c => { const x=(c.desc||"").match(MREG); return {end:x&&x[1]||null, name:(c.desc||"").replace(MREG,"")}; };
+const mInfo = c => { const x=(c.desc||"").match(MREG); return {freq:x?x[1]:"M", end:x&&x[2]||null, name:(c.desc||"").replace(MREG,"")}; };
+function repDates(start,end,freq){ if(freq==="M") return monthDates(start,end); const step=freq==="W"?7:14, today=todayISO(), lim=(end&&end<today)?end:today, out=[]; let d=start; for(let k=0;k<1000&&d<=lim;k++){ out.push(d); d=addDays(d,step); } return out; }
 function monthDates(start, end){ const out=[], d0=parseISO(start), day=d0.getDate(); let y=d0.getFullYear(), mo=d0.getMonth(); const last=end||todayISO(), today=todayISO(), lim=last<today?last:today;
   for(let k=0;k<240;k++){ const dim=new Date(y,mo+1,0).getDate(), ds=iso(new Date(y,mo,Math.min(day,dim))); if(ds>lim) break; out.push(ds); mo++; if(mo>11){mo=0;y++;} } return out; }
 function caixaMoves(){
   const m=[];
   Object.entries(weeks).forEach(([ws,w])=>{ if(w.paid) m.push({id:null,date:w.paidDate||addDays(ws,7),desc:T("weekPay")(weekNum(ws)),amount:+w.paid,auto:true}); });
-  caixa.forEach(c=>{ if(!isMonthly(c)){ m.push({...c}); return; } const {end,name}=mInfo(c); monthDates(c.date,end).forEach(ds=>m.push({id:null,date:ds,desc:name,amount:c.amount,auto:true,tag:T("monthlyTag")})); });
+  caixa.forEach(c=>{ if(!isMonthly(c)){ m.push({...c}); return; } const {end,name,freq}=mInfo(c); repDates(c.date,end,freq).forEach(ds=>m.push({id:null,date:ds,desc:name,amount:c.amount,auto:true,tag:freq==="W"?T("tagW"):freq==="Q"?T("tagQ"):T("monthlyTag")})); });
   m.sort((a,b)=>a.date.localeCompare(b.date)||(b.amount-a.amount));
   let bal=0; m.forEach(x=>{bal+=x.amount; x.bal=bal;}); return m;
 }
@@ -968,9 +968,10 @@ async function exportTeam(fmtx){
     XLSX.writeFile(wb, fname+".xlsx"); toast(T("tExported")); }
   catch(e){ const q=v=>`"${String(v??"").replace(/"/g,'""')}"`; const L=[...info,head,...body,tot,[],...tick].map(r=>r.map(q).join(",")); const blob=new Blob(["\ufeff"+L.join("\n")],{type:"text/csv;charset=utf-8"}); const a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=fname+".csv"; document.body.appendChild(a); a.click(); a.remove(); }
 }
-function renderMonthly(){ const el=$("#cxMonthlyList"); if(!el) return; $("#cxSug").innerHTML=(T("cxSugList")||[]).map(x=>`<option value="${esc(x)}">`).join("");
+function repLabel(c){ const f=mInfo(c).freq, d=parseISO(c.date); return f==="W"?T("everyW")(DOW(d.getDay())):f==="Q"?T("everyQ")(DOW(d.getDay())):T("monthlyEvery")(d.getDate()); }
+function renderMonthly(){ const el=$("#cxMonthlyList"); if(!el) return; 
   const act=caixa.filter(c=>isMonthly(c)&&!mInfo(c).end);
-  el.innerHTML=act.length?`<h3>${T("monthlyTitle")}</h3><div class="tbl-wrap"><table><tbody>${act.map(c=>`<tr><td>${esc(mInfo(c).name)}</td><td class="note">${T("monthlyEvery")(parseISO(c.date).getDate())} · ${T("monthlySince")} ${dLabel(c.date)}</td><td class="r num ${c.amount<0?"neg":"pos"}">${c.amount>0?"+":""}${money(c.amount)}</td><td class="r"><button type="button" class="link danger" data-mstop="${c.id}">${T("monthlyStop")}</button></td></tr>`).join("")}</tbody></table></div>`:"";
+  el.innerHTML=act.length?`<h3>${T("monthlyTitle")}</h3><div class="tbl-wrap"><table><tbody>${act.map(c=>`<tr><td>${esc(mInfo(c).name)}</td><td class="note">${repLabel(c)} · ${T("monthlySince")} ${dLabel(c.date)}</td><td class="r num ${c.amount<0?"neg":"pos"}">${c.amount>0?"+":""}${money(c.amount)}</td><td class="r"><button type="button" class="link danger" data-mstop="${c.id}" title="${T("del")}" aria-label="${T("del")}">🗑</button></td></tr>`).join("")}</tbody></table></div>`:"";
 }
 function renderCaixa(){
   renderMonthly();
@@ -1182,7 +1183,7 @@ document.addEventListener("click", async e=>{
     if(pendingDel!==id){ pendingDel=id; renderWeek(); setTimeout(()=>{ if(pendingDel===id){pendingDel=null;renderWeek();} },4000); return; }
     pendingDel=null; const {error}=await sb.from("reports").delete().eq("id",id); if(error) return err(error); reports=reports.filter(r=>r.id!==id); renderAll(); toast(T("tDeleted")); return; }
   const ms=e.target.closest("[data-mstop]");
-  if(ms){ const c=caixa.find(x=>String(x.id)===ms.dataset.mstop); if(!c) return; const desc=`[M:${todayISO()}] `+mInfo(c).name;
+  if(ms){ const c=caixa.find(x=>String(x.id)===ms.dataset.mstop); if(!c) return; const desc=`[${mInfo(c).freq}:${todayISO()}] `+mInfo(c).name;
     const {error}=await sb.from("caixa").update({descricao:desc}).eq("id",c.id); if(error) return err(error); c.desc=desc; renderCaixa(); toast(T("tStopped")); return; }
   const cd=e.target.closest("[data-cxdel]");
   if(cd){ const id=cd.dataset.cxdel;
@@ -1286,10 +1287,10 @@ $("#cxForm").addEventListener("submit", async e=>{
   e.preventDefault();
   const dia=$("#cxDate").value, descricao=$("#cxDesc").value.trim(), v=parseFloat($("#cxVal").value);
   if(!dia||!descricao||!(v>0)) return toast(T("tFill"));
-  const valor=$("#cxType").value==="out"?-v:v, mon=$("#cxMonthly").checked, desc=(mon?"[M] ":"")+descricao;
+  const valor=$("#cxType").value==="out"?-v:v, rp=$("#cxRepeat").value, mon=!!rp, desc=(mon?`[${rp}] `:"")+descricao;
   const {data,error}=await sb.from("caixa").insert({user_id:me.id, dia, descricao:desc, valor}).select().single(); if(error) return err(error);
-  caixa.push({id:data.id, date:dia, desc, amount:valor}); renderCaixa(); toast(mon?T("tMonthly"):T("tAdded"));
-  $("#cxDesc").value=""; $("#cxVal").value=""; $("#cxMonthly").checked=false;
+  caixa.push({id:data.id, date:dia, desc, amount:valor}); renderCaixa(); toast(mon?T("tRepeat"):T("tAdded"));
+  $("#cxDesc").value=""; $("#cxVal").value=""; $("#cxRepeat").value="";
 });
 
 $("#pDate").value=todayISO(); $("#cxDate").value=todayISO();
