@@ -93,6 +93,8 @@ tr.total td{font-weight:700;border-bottom:none}
 @media (max-width:680px){.form{grid-template-columns:1fr 1fr}.form .desc{grid-column:1/-1;order:-1}}
 .form>*{min-width:0;max-width:100%;box-sizing:border-box}
 .form input,.form select{width:100%}
+.form input[type=date]{-webkit-appearance:none;appearance:none;display:block;min-width:0;width:100%;min-height:42px;text-align:left}
+.form input[type=date]::-webkit-date-and-time-value{text-align:left}
 #cxMonthlyList td.note{white-space:normal;font-size:12px}
 #cxMonthlyList td{padding:8px 4px}
 .mchk{grid-column:1/-1;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--muted)}
